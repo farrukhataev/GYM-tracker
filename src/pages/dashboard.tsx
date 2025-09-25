@@ -11,6 +11,7 @@ import { TaskService } from "@/service/task.service"
 import { useUserState } from "@/stores/user.store"
 import { ITask } from "@/types"
 import { useQuery } from "@tanstack/react-query"
+import { addMilliseconds,addMinutes,format } from "date-fns"
 import { addDoc, collection, deleteDoc, doc, updateDoc} from "firebase/firestore"
 import { AlertCircleIcon, BadgePlus } from "lucide-react"
 import { useState } from "react"
@@ -70,20 +71,29 @@ const Dashboard = () => {
     setIsEditing(true)
     setCurrentTask(task)
    }
+
+   const formatDate =(time:number)=> {
+     const date = addMilliseconds(new Date(0), time)
+     const formattedDate = format(addMinutes(date, date.getTimezoneOffset()),
+     'HH:mm:ss'
+    )
+
+     return formattedDate
+   }
   return (
     <>
-     <div className="h-screen max-w-6xl mx-auto flex items-center">
-         <div className="grid grid-cols-2 w-full gap-8">
-            <div className="flex flex-col space-y-3">
+     <div className="h-screen max-w-6xl mx-auto flex items-center px-4 pt-[8vh] max-md ">
+         <div className="grid lg:grid-cols-2 grid-cols-1 w-full gap-8 items-center">
+            <div className="flex flex-col space-y-3 ">
                 <div className="w-full p-4 rounded-md flex justify-between bg-gradient-to-t from-background to-secondary">
-                    <div className="text-2xl font-bold">Trainings</div>
+                    <div className="text-2xl  font-bold">Trainings</div>
                     <Button size={"icon"} onClick={() => setOpen(true)}>
                         <BadgePlus/>
                     </Button>
                 </div>
                 <Separator/>
-              <div className="w-full p-4 rounded-md flex justify-between bg-gradient-to-b 
-              from-background to secondary relative min-h-60">
+              <div className="w-full p-4  rounded-md flex justify-between bg-gradient-to-b 
+              from-background to secondary relative min-h-60 ">
                 {(isPending ||  isDeleting) && <FillLoading/>}
                 {error &&( <Alert variant="destructive" className="w-full">
                   <AlertCircleIcon className="h-4 w-4" />
@@ -101,6 +111,7 @@ const Dashboard = () => {
                     task={task} 
                     onStartEditing={() => onStartEditing(task)}
                     onDelete={()=> onDelete(task.id)}
+                    refetch={refetch}
                     />
                     
                 ))}
@@ -118,25 +129,42 @@ const Dashboard = () => {
                 </div>
                 </div>
             
-            <div className="flex flex-col space-y-3 relative w-full">
+            <div className="flex flex-col space-y-3  relative w-full">
               <div className="p-4 rounded-md bg-gradient-to-tr from-blue-900 to-background relative h-24">
-                <div className="text-2xl font-bold">Total week</div>
-                <div className="text-3xl font-bold">
-                  02:08:47</div>
-
+              <div className="text-2xl font-bold">Total week</div>
+                {isPending ? (
+                  <FillLoading/>
+                ):  (
+                  data && (
+                     <div className="text-3xl font-bold">
+                     {formatDate(data.weekTotal)}
+                    </div>
+                  )
+                )}
               </div> 
               <div className="p-4 rounded-md bg-gradient-to-tr from-blue-900 to-background relative h-24">
-              <div className="text-2xl font-bold">Total week</div>
-                <div className="text-3xl font-bold">
-                  02:08:47</div>
-
+              <div className="text-2xl font-bold">Total month</div>
+                {isPending ? (
+                  <FillLoading/>
+                ):  (
+                  data && (
+                     <div className="text-3xl font-bold">
+                     {formatDate(data.monthTotal)}
+                    </div>
+                  )
+                )}
               </div>
               <div className="p-4 rounded-md bg-gradient-to-tr from-blue-900 to-background relative h-24">
-              <div className="text-2xl font-bold">Total week</div>
-                <div className="text-3xl font-bold">
-                  02:08:47
-                  </div>
-              </div>
+              <div className="text-2xl font-bold">Total time</div>
+              {isPending ? (
+                  <FillLoading/>
+                ):  (
+                  data && (
+                     <div className="text-3xl font-bold">
+                     {formatDate(data.total)}
+                    </div>
+                  )
+                )}              </div>
             </div>
           </div>
        </div>
