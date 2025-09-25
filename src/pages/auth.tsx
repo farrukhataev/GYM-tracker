@@ -13,7 +13,6 @@ const Auth = () => {
          {authState === 'login' && <Login/>}
          {authState === 'register' && <Register/>}
          <Social />
-
       </Card>
     </div>
   )
